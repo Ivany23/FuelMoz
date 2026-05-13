@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { users } from '../../data/mockData';
-import { Shield, Mail, Lock, Eye, EyeOff, LogIn, ArrowLeft } from 'lucide-react';
+import { Shield, Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-react';
 
 export default function AdminLogin({ onLogin }) {
   const navigate = useNavigate();
@@ -17,31 +17,30 @@ export default function AdminLogin({ onLogin }) {
     setError('');
     setLoading(true);
     setTimeout(() => {
+      // Strict role check for this entry point
       const user = users.find(u => u.email === email && u.password === password && (u.role === 'admin' || u.role === 'owner'));
       if (user) {
         onLogin(user);
-        navigate(user.role === 'admin' ? '/admin' : '/owner');
       } else {
-        setError('Credenciais inválidas ou sem permissão de administrador');
+        setError('Credenciais inválidas ou sem permissão administrativa');
       }
       setLoading(false);
-    }, 700);
+    }, 800);
   };
 
   return (
     <div style={s.container}>
       <div style={s.glow}></div>
-      <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} style={s.card}>
-        <button onClick={() => navigate('/')} style={s.backBtn}><ArrowLeft size={18} /></button>
-
-        <div style={s.iconBox}><Shield size={28} color="#14b8a6" /></div>
-        <h2 style={s.title}>Acesso Administrativo</h2>
-        <p style={s.sub}>Administradores e donos de bombas</p>
+      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} style={s.card}>
+        
+        <div style={s.iconBox}><Shield size={32} color="#14b8a6" /></div>
+        <h2 style={s.title}>Painel Corporativo</h2>
+        <p style={s.sub}>Portal exclusivo para proprietários de bombas</p>
 
         <form onSubmit={handleSubmit} style={s.form}>
           <div style={s.inputWrap}>
             <Mail size={16} color="#5a5a6e" style={s.inputIcon} />
-            <input type="email" placeholder="Email administrativo" value={email} onChange={e => setEmail(e.target.value)} style={s.input} required />
+            <input type="email" placeholder="Email corporativo" value={email} onChange={e => setEmail(e.target.value)} style={s.input} required />
           </div>
           <div style={s.inputWrap}>
             <Lock size={16} color="#5a5a6e" style={s.inputIcon} />
@@ -53,37 +52,38 @@ export default function AdminLogin({ onLogin }) {
 
           {error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={s.error}>{error}</motion.p>}
 
-          <button type="button" style={s.forgot}>Esqueceu a palavra-passe?</button>
+          <button type="button" style={s.forgot}>Recuperar acesso corporativo</button>
 
           <motion.button type="submit" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
             style={{ ...s.submitBtn, opacity: loading ? 0.7 : 1 }} disabled={loading}>
-            {loading ? <div style={s.spinner}></div> : <><LogIn size={16} /><span>Entrar como Admin</span></>}
+            {loading ? <div style={s.spinner}></div> : <><LogIn size={18} /><span>Aceder ao Painel</span></>}
           </motion.button>
         </form>
+
+        <div style={s.warningBox}>
+          <p style={s.warningText}>Este portal é monitorizado. Acessos não autorizados são proibidos.</p>
+        </div>
       </motion.div>
     </div>
   );
 }
 
-const spinKf = document.createElement('style');
-spinKf.textContent = `@keyframes spin{to{transform:rotate(360deg)}}`;
-if (!document.querySelector('[data-sp-al]')) { spinKf.setAttribute('data-sp-al','1'); document.head.appendChild(spinKf); }
-
 const s = {
-  container: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', padding: 20 },
-  glow: { position: 'absolute', top: '20%', left: '50%', transform: 'translateX(-50%)', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle,rgba(20,184,166,0.06),transparent 70%)', filter: 'blur(60px)', pointerEvents: 'none' },
-  card: { width: '100%', maxWidth: 400, background: 'rgba(17,17,24,0.85)', backdropFilter: 'blur(40px)', borderRadius: 24, border: '1px solid rgba(255,255,255,0.06)', padding: '40px 32px', textAlign: 'center', zIndex: 10, position: 'relative' },
-  backBtn: { position: 'absolute', top: 16, left: 16, width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8b8b9e', cursor: 'pointer' },
-  iconBox: { width: 56, height: 56, borderRadius: 16, background: 'rgba(20,184,166,0.1)', border: '1px solid rgba(20,184,166,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' },
-  title: { fontSize: '1.4rem', fontWeight: 700, color: '#fff', marginBottom: 4 },
-  sub: { fontSize: '0.82rem', color: '#5a5a6e', marginBottom: 28 },
-  form: { display: 'flex', flexDirection: 'column', gap: 12 },
+  container: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: '#07070a', padding: 20 },
+  glow: { position: 'absolute', top: '10%', right: '10%', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle,rgba(20,184,166,0.08),transparent 70%)', filter: 'blur(80px)', pointerEvents: 'none' },
+  card: { width: '100%', maxWidth: 420, background: 'rgba(17,17,24,0.9)', backdropFilter: 'blur(40px)', borderRadius: 32, border: '1px solid rgba(255,255,255,0.06)', padding: '48px 36px', textAlign: 'center', zIndex: 10 },
+  iconBox: { width: 64, height: 64, borderRadius: 20, background: 'rgba(20,184,166,0.1)', border: '1px solid rgba(20,184,166,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' },
+  title: { fontSize: '1.7rem', fontWeight: 800, color: '#fff', marginBottom: 6, letterSpacing: '-0.5px' },
+  sub: { fontSize: '0.88rem', color: '#5a5a6e', marginBottom: 36 },
+  form: { display: 'flex', flexDirection: 'column', gap: 14 },
   inputWrap: { position: 'relative', display: 'flex', alignItems: 'center' },
-  inputIcon: { position: 'absolute', left: 14, pointerEvents: 'none' },
-  input: { width: '100%', padding: '13px 14px 13px 42px', borderRadius: 12, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', color: '#fff', fontSize: '0.9rem' },
-  eyeBtn: { position: 'absolute', right: 12, background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex' },
-  error: { color: '#ef4444', fontSize: '0.78rem', textAlign: 'left' },
-  forgot: { background: 'none', border: 'none', color: '#14b8a6', fontSize: '0.78rem', textAlign: 'right', cursor: 'pointer', padding: 0 },
-  submitBtn: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: 14, background: 'linear-gradient(135deg,#14b8a6,#0d9488)', color: '#fff', fontSize: '0.92rem', fontWeight: 600, border: 'none', cursor: 'pointer', boxShadow: '0 8px 24px rgba(20,184,166,0.25)', marginTop: 4 },
-  spinner: { width: 20, height: 20, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.6s linear infinite' },
+  inputIcon: { position: 'absolute', left: 16, pointerEvents: 'none' },
+  input: { width: '100%', padding: '16px 16px 16px 48px', borderRadius: 16, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)', color: '#fff', fontSize: '0.95rem', outline: 'none' },
+  eyeBtn: { position: 'absolute', right: 14, background: 'none', border: 'none', cursor: 'pointer', display: 'flex' },
+  error: { color: '#ef4444', fontSize: '0.8rem', textAlign: 'left', marginTop: 4 },
+  forgot: { background: 'none', border: 'none', color: '#14b8a6', fontSize: '0.8rem', textAlign: 'right', cursor: 'pointer', padding: 0, fontWeight: 500 },
+  submitBtn: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16, borderRadius: 16, background: 'linear-gradient(135deg,#14b8a6,#0d9488)', color: '#fff', fontSize: '1rem', fontWeight: 700, border: 'none', cursor: 'pointer', boxShadow: '0 8px 32px rgba(20,184,166,0.25)', marginTop: 10 },
+  warningBox: { marginTop: 32, padding: '12px 16px', borderRadius: 12, background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.1)' },
+  warningText: { fontSize: '0.7rem', color: '#ef4444', opacity: 0.8 },
+  spinner: { width: 22, height: 22, border: '3px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.6s linear infinite' },
 };

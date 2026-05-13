@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import {
   createStations, getStationStatus, getStatusColor, getStatusLabel,
   getFuelColor, getGroupInfo, simulateFuelChange, generateHistory, fuelPrices, formatNumber
@@ -11,6 +13,21 @@ import {
   BarChart3, RefreshCw, Copy, Check
 } from 'lucide-react';
 
+const stationIcon = (color) => L.divIcon({
+  className: 'custom-div-icon',
+  html: `<div style="background-color: ${color}; width: 30px; height: 30px; border-radius: 50%; border: 4px solid white; box-shadow: 0 0 15px ${color}80; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22L17 22"/><path d="M4 9L17 9"/><path d="M14 22L14 9"/><path d="M9 22L9 9"/><path d="M20 22L20 7"/><path d="M15 7L20 7"/><path d="M18 7L18 2"/><path d="M12 2L18 2"/></svg></div>`,
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
+});
+
+function ChangeView({ center }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, 16);
+  }, [center, map]);
+  return null;
+}
+
 export default function StationDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -18,11 +35,18 @@ export default function StationDetails() {
   const [history] = useState(generateHistory());
   const [copied, setCopied] = useState(false);
   const [isFav, setIsFav] = useState(false);
+  const [userLoc, setUserLoc] = useState(null);
 
   useEffect(() => {
     const all = createStations();
     const found = all.find(s => s.id === parseInt(id));
     if (found) setStation(found);
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(p => {
+        setUserLoc({ lat: p.coords.latitude, lng: p.coords.longitude });
+      });
+    }
   }, [id]);
 
   useEffect(() => {
@@ -41,155 +65,70 @@ export default function StationDetails() {
     return () => clearInterval(timer);
   }, [station?.id]);
 
-  if (!station) return (
-    <div style={s.page}>
-      <p style={{ textAlign: 'center', color: '#8b8b9e', marginTop: 100 }}>Bomba não encontrada</p>
-      <button onClick={() => navigate(-1)} style={s.backBtn}><ArrowLeft size={18} /> Voltar</button>
-    </div>
-  );
+  if (!station) return <div style={s.page}><p style={{ textAlign: 'center', color: '#8b8b9e', marginTop: 100 }}>Bomba não encontrada</p></div>;
 
   const status = getStationStatus(station);
   const statusColor = getStatusColor(status);
   const group = getGroupInfo(station.group);
-  const fuelItems = [
-    { key: 'gasolina', name: 'Gasolina', data: station.fuel.gasolina, emoji: '⛽', price: fuelPrices.gasolina },
-    { key: 'diesel', name: 'Diesel', data: station.fuel.diesel, emoji: '🛢️', price: fuelPrices.diesel },
-    { key: 'petroleo', name: 'Petróleo', data: station.fuel.petroleo, emoji: '🔥', price: fuelPrices.petroleo },
-  ];
-  const maxHist = Math.max(...history.map(h => Math.max(h.gasolina, h.diesel, h.petroleo)), 1);
-
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(`${station.name} - ${station.location}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  
+  const handleRoute = () => {
+    // Generic geo URI - opens the system's default map app (Apple Maps, Waze, etc)
+    // without using Google Maps API.
+    const url = `geo:${station.lat},${station.lng}?q=${station.lat},${station.lng}(${station.name})`;
+    window.location.href = url;
   };
 
   return (
     <div style={s.page}>
       <div style={s.header}>
         <button onClick={() => navigate(-1)} style={s.backBtn}><ArrowLeft size={20} /></button>
-        <h2 style={s.headerTitle}>Detalhes</h2>
+        <h2 style={s.headerTitle}>Detalhes da Bomba</h2>
         <div style={s.liveBadge}><RefreshCw size={10} style={{ animation: 'spin 2s linear infinite' }} /> LIVE</div>
       </div>
 
-      {/* Hero */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={s.heroCard}>
         <div style={s.heroTop}>
-          <div style={{ ...s.groupBadge, background: `${group?.color}20`, borderColor: `${group?.color}40` }}>
-            <div style={{ width: 10, height: 10, borderRadius: '50%', background: group?.color }}></div>
-            <span style={{ color: group?.color, fontWeight: 600, fontSize: '0.85rem' }}>{group?.name}</span>
-          </div>
-          <div style={{ ...s.statusBadge, background: `${statusColor}15`, borderColor: `${statusColor}30`, color: statusColor }}>
-            {getStatusLabel(status)}
-          </div>
+          <div style={{ ...s.groupBadge, background: `${group?.color}20`, borderColor: `${group?.color}40`, color: group?.color }}>{group?.name}</div>
+          <div style={{ ...s.statusBadge, background: `${statusColor}15`, borderColor: `${statusColor}30`, color: statusColor }}>{getStatusLabel(status)}</div>
         </div>
         <h1 style={s.stationName}>{station.name}</h1>
-        <div style={s.metaRow}>
-          <span style={s.metaItem}><MapPin size={14} color="#14b8a6" /> {station.location}</span>
-        </div>
-        <div style={s.metaRow}>
-          <span style={s.metaItem}><Clock size={14} color="#8b8b9e" /> {station.hours}</span>
-          <span style={s.metaItem}><Phone size={14} color="#8b8b9e" /> {station.phone}</span>
-        </div>
-        <div style={s.metaRow}>
-          <span style={s.metaItem}>⭐ {station.rating} ({station.reviews} avaliações)</span>
-          <span style={s.metaItem}><Navigation size={12} /> {station.distance} km</span>
-        </div>
-        <p style={s.updateLabel}><RefreshCw size={10} /> Actualizado {station.lastUpdate}</p>
+        <div style={s.metaRow}><span style={s.metaItem}><MapPin size={14} color="#14b8a6" /> {station.location}</span></div>
+        <div style={s.metaRow}><span style={s.metaItem}><Clock size={14} /> {station.hours}</span><span style={s.metaItem}>⭐ {station.rating} ({station.reviews})</span></div>
       </motion.div>
 
-      {/* Fuel Cards */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} style={s.section}>
-        <div style={s.sectionHead}>
-          <Droplets size={18} color="#14b8a6" />
-          <h3 style={s.sectionTitle}>Combustível em Tempo Real</h3>
+      {/* REAL MAP FOR STATION */}
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={s.mapBox}>
+        <MapContainer center={[station.lat, station.lng]} zoom={16} style={{ height: '100%', width: '100%' }} zoomControl={false}>
+          <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+          <ChangeView center={[station.lat, station.lng]} />
+          <Marker position={[station.lat, station.lng]} icon={stationIcon(statusColor)} />
+        </MapContainer>
+        <div style={s.mapOverlay}>
+          <p style={s.mapDist}>Bairro: {station.bairro}</p>
+          <button onClick={handleRoute} style={s.mapActionBtn}><Navigation size={14} /> Abrir GPS</button>
         </div>
-        {fuelItems.map((f, i) => {
-          const pct = f.data.level;
-          const color = getFuelColor(pct);
-          const liters = Math.round((pct / 100) * f.data.capacity);
+      </motion.div>
+
+      <div style={s.section}>
+        <div style={s.sectionHead}><Droplets size={18} color="#14b8a6" /><h3 style={s.sectionTitle}>Combustível Real</h3></div>
+        {['gasolina', 'diesel', 'petroleo'].map(k => {
+          const val = station.fuel[k].level;
+          const color = getFuelColor(val);
           return (
-            <motion.div key={f.key} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.1 }} style={s.fuelCard}>
-              <div style={s.fuelCardTop}>
-                <span style={{ fontSize: '1.2rem' }}>{f.emoji}</span>
-                <span style={s.fuelName}>{f.name}</span>
-                <span style={{ ...s.fuelPctBig, color }}>{Math.round(pct)}%</span>
-              </div>
-              <div style={s.barBgLg}>
-                <motion.div animate={{ width: `${pct}%` }} transition={{ duration: 0.5 }}
-                  style={{ ...s.barFillLg, background: `linear-gradient(90deg,${color},${color}cc)`, boxShadow: `0 0 12px ${color}40` }}></motion.div>
-              </div>
-              <div style={s.fuelMeta}>
-                <span style={s.fuelLiters}>{formatNumber(liters)} L disponíveis</span>
-                <span style={s.fuelCapacity}>{f.price.price} {f.price.unit}</span>
-              </div>
-              <div style={s.fuelEstimate}>
-                <TrendingDown size={12} color="#5a5a6e" />
-                <span style={{ fontSize: '0.72rem', color: '#5a5a6e' }}>
-                  Consumo: ~{formatNumber(station.dailyConsumption[f.key])} L/dia
-                </span>
-              </div>
-            </motion.div>
+            <div key={k} style={s.fuelItem}>
+              <div style={s.fuelHead}><span style={s.fuelName}>{k[0].toUpperCase() + k.slice(1)}</span><span style={{ ...s.fuelPct, color }}>{Math.round(val)}%</span></div>
+              <div style={s.barBg}><motion.div animate={{ width: `${val}%` }} style={{ ...s.barFill, background: color }}></motion.div></div>
+              <p style={s.priceLine}>{fuelPrices[k].price} MT / Litro</p>
+            </div>
           );
         })}
-      </motion.div>
+      </div>
 
-      {/* Chart */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} style={s.section}>
-        <div style={s.sectionHead}>
-          <BarChart3 size={18} color="#14b8a6" />
-          <h3 style={s.sectionTitle}>Consumo Hoje</h3>
-        </div>
-        <div style={s.chart}>
-          {history.map((h, i) => (
-            <div key={i} style={s.chartCol}>
-              <div style={s.barsGroup}>
-                <motion.div initial={{ height: 0 }} animate={{ height: `${(h.gasolina / maxHist) * 100}%` }}
-                  transition={{ delay: 0.1 + i * 0.06, duration: 0.6 }}
-                  style={{ ...s.chartBar, background: '#22c55e', width: 6 }}></motion.div>
-                <motion.div initial={{ height: 0 }} animate={{ height: `${(h.diesel / maxHist) * 100}%` }}
-                  transition={{ delay: 0.15 + i * 0.06, duration: 0.6 }}
-                  style={{ ...s.chartBar, background: '#3b82f6', width: 6 }}></motion.div>
-                <motion.div initial={{ height: 0 }} animate={{ height: `${(h.petroleo / maxHist) * 100}%` }}
-                  transition={{ delay: 0.2 + i * 0.06, duration: 0.6 }}
-                  style={{ ...s.chartBar, background: '#eab308', width: 6 }}></motion.div>
-              </div>
-              <span style={s.chartLabel}>{h.time}</span>
-            </div>
-          ))}
-        </div>
-        <div style={s.chartLegend}>
-          <span style={s.clItem}><span style={{ ...s.clDot, background: '#22c55e' }}></span>Gasolina</span>
-          <span style={s.clItem}><span style={{ ...s.clDot, background: '#3b82f6' }}></span>Diesel</span>
-          <span style={s.clItem}><span style={{ ...s.clDot, background: '#eab308' }}></span>Petróleo</span>
-        </div>
-      </motion.div>
-
-      {/* Map */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} style={s.section}>
-        <div style={s.sectionHead}>
-          <MapPin size={18} color="#14b8a6" />
-          <h3 style={s.sectionTitle}>Localização</h3>
-        </div>
-        <div style={s.miniMap}>
-          <div style={s.miniMapGrid}></div>
-          <div style={s.pinCenter}><Fuel size={14} color="#fff" /></div>
-          <p style={s.miniMapAddr}>{station.location}, {station.city}</p>
-        </div>
-      </motion.div>
-
-      {/* Actions */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} style={s.actionsRow}>
-        <button style={s.actionBtn}><Navigation size={16} /><span>Rota</span></button>
-        <button onClick={() => setIsFav(!isFav)} style={{ ...s.actionBtnOut, ...(isFav ? { background: 'rgba(239,68,68,0.1)', borderColor: 'rgba(239,68,68,0.2)', color: '#ef4444' } : {}) }}>
-          <Star size={16} fill={isFav ? '#ef4444' : 'none'} /><span>{isFav ? 'Favoritada' : 'Favoritar'}</span>
-        </button>
-        <button style={s.actionBtnOut}><Share2 size={16} /><span>Partilhar</span></button>
-        <button onClick={handleCopy} style={s.actionBtnOut}>
-          {copied ? <Check size={16} color="#22c55e" /> : <Copy size={16} />}
-          <span>{copied ? 'Copiado' : 'Copiar'}</span>
-        </button>
-      </motion.div>
+      <div style={s.actionsRow}>
+        <button onClick={handleRoute} style={s.mainAction}><Navigation size={18} /><span>Abrir Navegação GPS</span></button>
+        <button onClick={() => setIsFav(!isFav)} style={s.secAction}><Star size={18} fill={isFav ? '#eab308' : 'none'} color={isFav ? '#eab308' : '#8b8b9e'} /></button>
+        <button onClick={() => { navigator.clipboard.writeText(`${station.name} - ${station.location}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }} style={s.secAction}>{copied ? <Check size={18} color="#22c55e" /> : <Share2 size={18} />}</button>
+      </div>
     </div>
   );
 }
@@ -199,41 +138,29 @@ const s = {
   header: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 },
   backBtn: { width: 40, height: 40, borderRadius: 12, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer' },
   headerTitle: { fontSize: '1.1rem', fontWeight: 600, flex: 1 },
-  liveBadge: { display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)', color: '#22c55e', fontSize: '0.7rem', fontWeight: 700 },
+  liveBadge: { display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'rgba(34,197,94,0.1)', color: '#22c55e', fontSize: '0.7rem', fontWeight: 700 },
   heroCard: { padding: 22, borderRadius: 20, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', marginBottom: 16 },
-  heroTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  groupBadge: { display: 'flex', alignItems: 'center', gap: 8, padding: '6px 14px', borderRadius: 10, border: '1px solid' },
-  statusBadge: { padding: '5px 12px', borderRadius: 8, fontSize: '0.78rem', fontWeight: 600, border: '1px solid' },
-  stationName: { fontSize: '1.5rem', fontWeight: 700, marginBottom: 10, letterSpacing: '-0.5px' },
-  metaRow: { display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 6 },
-  metaItem: { display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.8rem', color: '#8b8b9e' },
-  updateLabel: { fontSize: '0.72rem', color: '#14b8a6', marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 },
-  section: { padding: 18, borderRadius: 20, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', marginBottom: 16 },
-  sectionHead: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 },
+  heroTop: { display: 'flex', justifyContent: 'space-between', marginBottom: 12 },
+  groupBadge: { padding: '5px 12px', borderRadius: 8, fontSize: '0.75rem', fontWeight: 600, border: '1px solid' },
+  statusBadge: { padding: '5px 12px', borderRadius: 8, fontSize: '0.75rem', fontWeight: 600, border: '1px solid' },
+  stationName: { fontSize: '1.5rem', fontWeight: 700, marginBottom: 10 },
+  metaRow: { display: 'flex', gap: 14, marginBottom: 6 },
+  metaItem: { display: 'flex', alignItems: 'center', gap: 5, fontSize: '0.85rem', color: '#8b8b9e' },
+  mapBox: { height: 200, borderRadius: 20, position: 'relative', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', marginBottom: 16 },
+  mapOverlay: { position: 'absolute', bottom: 12, left: 12, right: 12, zIndex: 1000, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.7)', padding: '8px 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.05)' },
+  mapDist: { color: '#fff', fontSize: '0.8rem', fontWeight: 500 },
+  mapActionBtn: { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, background: '#14b8a6', color: '#fff', border: 'none', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' },
+  section: { padding: 20, borderRadius: 20, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', marginBottom: 16 },
+  sectionHead: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 },
   sectionTitle: { fontSize: '0.95rem', fontWeight: 600 },
-  fuelCard: { padding: 14, borderRadius: 14, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)', marginBottom: 10 },
-  fuelCardTop: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 },
-  fuelName: { flex: 1, fontWeight: 500, fontSize: '0.9rem' },
-  fuelPctBig: { fontSize: '1.4rem', fontWeight: 700 },
-  barBgLg: { height: 10, borderRadius: 6, background: 'rgba(255,255,255,0.05)', marginBottom: 8, overflow: 'hidden' },
-  barFillLg: { height: '100%', borderRadius: 6 },
-  fuelMeta: { display: 'flex', justifyContent: 'space-between', marginBottom: 4 },
-  fuelLiters: { fontSize: '0.75rem', color: '#8b8b9e' },
-  fuelCapacity: { fontSize: '0.75rem', color: '#14b8a6', fontWeight: 500 },
-  fuelEstimate: { display: 'flex', alignItems: 'center', gap: 4 },
-  chart: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', height: 100, padding: '0 4px', marginBottom: 10 },
-  chartCol: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1 },
-  barsGroup: { display: 'flex', gap: 2, alignItems: 'flex-end', height: 80 },
-  chartBar: { borderRadius: 2, minHeight: 2 },
-  chartLabel: { fontSize: '0.6rem', color: '#5a5a6e' },
-  chartLegend: { display: 'flex', justifyContent: 'center', gap: 14 },
-  clItem: { display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.7rem', color: '#8b8b9e' },
-  clDot: { width: 6, height: 6, borderRadius: '50%' },
-  miniMap: { height: 120, borderRadius: 14, position: 'relative', background: 'linear-gradient(135deg,#0d1117,#111820)', border: '1px solid rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  miniMapGrid: { position: 'absolute', inset: 0, opacity: 0.05, backgroundImage: 'linear-gradient(rgba(255,255,255,0.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.3) 1px,transparent 1px)', backgroundSize: '30px 30px' },
-  pinCenter: { width: 30, height: 30, borderRadius: '50%', background: '#14b8a6', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(20,184,166,0.4)', zIndex: 1 },
-  miniMapAddr: { position: 'absolute', bottom: 8, left: 12, fontSize: '0.7rem', color: '#8b8b9e', background: 'rgba(0,0,0,0.5)', padding: '3px 8px', borderRadius: 6 },
-  actionsRow: { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8 },
-  actionBtn: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 6px', borderRadius: 14, background: 'linear-gradient(135deg,#14b8a6,#0d9488)', color: '#fff', fontWeight: 600, fontSize: '0.75rem', border: 'none', cursor: 'pointer', boxShadow: '0 6px 20px rgba(20,184,166,0.25)' },
-  actionBtnOut: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '12px 6px', borderRadius: 14, background: 'rgba(255,255,255,0.03)', color: '#8b8b9e', fontWeight: 500, fontSize: '0.75rem', border: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer', transition: 'all 0.2s' },
+  fuelItem: { marginBottom: 14 },
+  fuelHead: { display: 'flex', justifyContent: 'space-between', marginBottom: 6 },
+  fuelName: { fontSize: '0.85rem', fontWeight: 500 },
+  fuelPct: { fontSize: '1.1rem', fontWeight: 700 },
+  barBg: { height: 8, borderRadius: 4, background: 'rgba(255,255,255,0.05)', marginBottom: 6, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 4 },
+  priceLine: { fontSize: '0.75rem', color: '#5a5a6e' },
+  actionsRow: { display: 'flex', gap: 10 },
+  mainAction: { flex: 1, height: 54, borderRadius: 16, background: 'linear-gradient(135deg,#14b8a6,#0d9488)', border: 'none', color: '#fff', fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer', boxShadow: '0 8px 20px rgba(20,184,166,0.3)' },
+  secAction: { width: 54, height: 54, borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8b8b9e', cursor: 'pointer' },
 };
