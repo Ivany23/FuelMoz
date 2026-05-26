@@ -5,6 +5,12 @@ export const users = [
   { id: 4, name: 'Sebastião Baloi', email: 'sebastiao@fuelmoz.co.mz', password: 'dono123', role: 'owner', avatar: 'S' },
   { id: 5, name: 'Ana Coana', email: 'ana@fuelmoz.co.mz', password: 'dono123', role: 'owner', avatar: 'A' },
   { id: 6, name: 'Júlio Chissano', email: 'julio@fuelmoz.co.mz', password: 'dono123', role: 'owner', avatar: 'J' },
+  { id: 7, name: 'Pedro Macuácua', email: 'pedro@fuelmoz.co.mz', password: 'frent123', role: 'frentista', avatar: 'P', stationId: 1 },
+  { id: 8, name: 'Joana Tembe', email: 'joana@fuelmoz.co.mz', password: 'frent123', role: 'frentista', avatar: 'J', stationId: 2 },
+  { id: 9, name: 'Rui Sitoe', email: 'rui@fuelmoz.co.mz', password: 'frent123', role: 'frentista', avatar: 'R', stationId: 6 },
+  { id: 10, name: 'Celina Nhaca', email: 'celina@fuelmoz.co.mz', password: 'frent123', role: 'frentista', avatar: 'C', stationId: 8 },
+  { id: 11, name: 'Alberto Macie', email: 'alberto@fuelmoz.co.mz', password: 'frent123', role: 'frentista', avatar: 'A', stationId: 3 },
+  { id: 12, name: 'Fátima Cossa', email: 'fatima@fuelmoz.co.mz', password: 'frent123', role: 'frentista', avatar: 'F', stationId: 4 },
 ];
 
 export const fuelGroups = [
@@ -21,13 +27,51 @@ export const fuelPrices = {
   petroleo: { price: 65.80, unit: 'MT/L', trend: 'stable', change: '0.0%' },
 };
 
+const fuelTypeNames = {
+  gasolina: 'Gasolina',
+  diesel: 'Diesel',
+  petroleo: 'Petróleo',
+};
+
+function generateMachines(stationId, count) {
+  const machines = [];
+  const defaultFuels = ['gasolina', 'diesel'];
+  
+  for (let i = 0; i < count; i++) {
+    const fuels = defaultFuels.map(fuelType => {
+      const capacity = fuelType === 'gasolina' ? 5000 : 4000;
+      const fillPercent = 15 + Math.random() * 80;
+      const currentLiters = Math.round((fillPercent / 100) * capacity);
+      const consumptionRate = Math.round(40 + Math.random() * 160);
+      
+      return {
+        id: `F-${fuelType}-${i}`,
+        type: fuelType,
+        name: fuelTypeNames[fuelType],
+        capacity,
+        currentLiters,
+        consumptionRate,
+        status: currentLiters <= 0 ? 'empty' : currentLiters / capacity < 0.1 ? 'critical' : currentLiters / capacity < 0.25 ? 'low' : 'active',
+      };
+    });
+
+    machines.push({
+      id: `S${stationId}-M${i + 1}`,
+      name: `Bomba ${i + 1}`,
+      fuels,
+      lastRefill: new Date(Date.now() - Math.random() * 86400000 * 3).toISOString(),
+    });
+  }
+  return machines;
+}
+
 export const createStations = () => [
   {
     id: 1, name: 'Petromoc Xiquelene', group: 'petromoc',
     location: 'Av. de Moçambique, Xiquelene', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Xiquelene', lat: -25.9535, lng: 32.5732,
     phone: '+258 84 123 4567', hours: '06:00 - 22:00', isOpen: true, ownerId: 2,
-    rating: 4.5, reviews: 128, demand: 2.5, // High demand
+    rating: 4.5, reviews: 128, demand: 2.5,
     fuel: {
       gasolina: { level: 78, capacity: 50000, unit: 'L' },
       diesel: { level: 42, capacity: 40000, unit: 'L' },
@@ -35,13 +79,14 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 1.2,
     dailyConsumption: { gasolina: 2200, diesel: 1800, petroleo: 600 },
+    machines: generateMachines(1, 4, ['gasolina', 'gasolina', 'diesel', 'diesel']),
   },
   {
     id: 6, name: 'Petromoc Museu', group: 'petromoc',
     location: 'Av. Ahmed Sekou Touré, Museu', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Museu', lat: -25.9710, lng: 32.5690,
     phone: '+258 84 678 9012', hours: '05:30 - 22:30', isOpen: true, ownerId: 2,
-    rating: 4.0, reviews: 156, demand: 1.2, // Medium demand
+    rating: 4.0, reviews: 156, demand: 1.2,
     fuel: {
       gasolina: { level: 52, capacity: 50000, unit: 'L' },
       diesel: { level: 70, capacity: 40000, unit: 'L' },
@@ -49,13 +94,14 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 3.5,
     dailyConsumption: { gasolina: 2000, diesel: 1600, petroleo: 500 },
+    machines: generateMachines(6, 3, ['gasolina', 'diesel', 'petroleo']),
   },
   {
     id: 2, name: 'Galp Sommerschield', group: 'galp',
     location: 'Av. Julius Nyerere, Sommerschield', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Sommerschield', lat: -25.9662, lng: 32.5804,
     phone: '+258 84 234 5678', hours: '05:00 - 23:00', isOpen: true, ownerId: 4,
-    rating: 4.8, reviews: 256, demand: 3.0, // Critical high demand
+    rating: 4.8, reviews: 256, demand: 3.0,
     fuel: {
       gasolina: { level: 95, capacity: 60000, unit: 'L' },
       diesel: { level: 88, capacity: 50000, unit: 'L' },
@@ -63,13 +109,14 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 2.8,
     dailyConsumption: { gasolina: 3100, diesel: 2500, petroleo: 900 },
+    machines: generateMachines(2, 5, ['gasolina', 'gasolina', 'diesel', 'diesel', 'petroleo']),
   },
   {
     id: 7, name: 'Galp Zimpeto', group: 'galp',
     location: 'EN1, Zimpeto', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Zimpeto', lat: -25.8870, lng: 32.5400,
     phone: '+258 84 789 0123', hours: '06:00 - 21:00', isOpen: true, ownerId: 4,
-    rating: 3.7, reviews: 63, demand: 0.8, // Low demand
+    rating: 3.7, reviews: 63, demand: 0.8,
     fuel: {
       gasolina: { level: 33, capacity: 45000, unit: 'L' },
       diesel: { level: 20, capacity: 35000, unit: 'L' },
@@ -77,6 +124,7 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 9.2,
     dailyConsumption: { gasolina: 1800, diesel: 1400, petroleo: 600 },
+    machines: generateMachines(7, 2, ['gasolina', 'diesel']),
   },
   {
     id: 3, name: 'TotalEnergies Matola', group: 'total',
@@ -91,13 +139,14 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 5.4,
     dailyConsumption: { gasolina: 1500, diesel: 1200, petroleo: 400 },
+    machines: generateMachines(3, 4, ['gasolina', 'diesel', 'gasolina', 'petroleo']),
   },
   {
     id: 8, name: 'TotalEnergies Polana', group: 'total',
     location: 'Av. Marginal, Polana', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Polana', lat: -25.9750, lng: 32.5900,
     phone: '+258 84 890 1234', hours: '24 horas', isOpen: true, ownerId: 5,
-    rating: 4.9, reviews: 312, demand: 3.5, // Ultimate demand
+    rating: 4.9, reviews: 312, demand: 3.5,
     fuel: {
       gasolina: { level: 90, capacity: 70000, unit: 'L' },
       diesel: { level: 85, capacity: 55000, unit: 'L' },
@@ -105,6 +154,7 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 1.5,
     dailyConsumption: { gasolina: 3500, diesel: 2800, petroleo: 1100 },
+    machines: generateMachines(8, 5, ['gasolina', 'gasolina', 'diesel', 'diesel', 'petroleo']),
   },
   {
     id: 4, name: 'Engen Baixa', group: 'engen',
@@ -119,13 +169,14 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 0.8,
     dailyConsumption: { gasolina: 2800, diesel: 2200, petroleo: 700 },
+    machines: generateMachines(4, 4, ['gasolina', 'diesel', 'gasolina', 'petroleo']),
   },
   {
     id: 5, name: 'Puma Machava', group: 'puma',
     location: 'Av. das Indústrias, Machava', city: 'Matola', province: 'Maputo Província',
     bairro: 'Machava', lat: -25.9480, lng: 32.4900,
     phone: '+258 84 567 8901', hours: '06:00 - 20:00', isOpen: false, ownerId: 6,
-    rating: 3.5, reviews: 42, demand: 0.5, // Very low demand
+    rating: 3.5, reviews: 42, demand: 0.5,
     fuel: {
       gasolina: { level: 0, capacity: 40000, unit: 'L' },
       diesel: { level: 0, capacity: 30000, unit: 'L' },
@@ -133,6 +184,7 @@ export const createStations = () => [
     },
     lastUpdate: 'agora mesmo', distance: 7.1,
     dailyConsumption: { gasolina: 0, diesel: 0, petroleo: 0 },
+    machines: generateMachines(5, 2, ['gasolina', 'diesel']),
   },
 ];
 
@@ -154,17 +206,131 @@ export const activityLog = [
   { id: 3, action: 'Alerta Crítico', station: 'TotalEnergies Matola', fuel: 'Petróleo', amount: '0%', time: '09:45', user: 'Sistema' },
 ];
 
-// DYNAMIC SIMULATION: Drops based on demand
 export function simulateFuelChange(level, demand = 1) {
-  // Mostly drops (consumption), occasionally refills slightly or stays stable
   const consumption = (Math.random() * 0.4) * demand;
   const jitter = (Math.random() - 0.5) * 0.1;
   const newLevel = level - consumption + jitter;
   
-  // Auto-refill simulation when it gets very low (simulating a truck arriving)
   if (newLevel < 2) return Math.min(100, 80 + Math.random() * 20);
   
   return Math.max(0, Math.min(100, Math.round(newLevel * 100) / 100));
+}
+
+export function simulateMachineConsumption(machine) {
+  const updatedFuels = machine.fuels.map(fuel => {
+    if (fuel.status === 'empty' || fuel.currentLiters <= 0) {
+      if (Math.random() < 0.05) {
+        return {
+          ...fuel,
+          currentLiters: Math.round(fuel.capacity * (0.7 + Math.random() * 0.3)),
+          status: 'active',
+        };
+      }
+      return { ...fuel, currentLiters: 0, status: 'empty' };
+    }
+
+    const consumption = (0.5 + Math.random() * 2.5) * (fuel.consumptionRate / 100);
+    const jitter = (Math.random() - 0.5) * 0.3;
+    const newLiters = Math.max(0, fuel.currentLiters - consumption + jitter);
+    const pct = newLiters / fuel.capacity;
+
+    let status = 'active';
+    if (newLiters <= 0) status = 'empty';
+    else if (pct < 0.1) status = 'critical';
+    else if (pct < 0.25) status = 'low';
+
+    return {
+      ...fuel,
+      currentLiters: Math.round(newLiters * 10) / 10,
+      status,
+    };
+  });
+
+  return { ...machine, fuels: updatedFuels };
+}
+
+export function getTimeToEmpty(fuel) {
+  if (fuel.currentLiters <= 0 || fuel.consumptionRate <= 0) return 0;
+  return Math.round((fuel.currentLiters / fuel.consumptionRate) * 100) / 100;
+}
+
+export function formatTimeToEmpty(hours) {
+  if (hours <= 0) return 'Esgotada';
+  if (hours < 1) {
+    const mins = Math.round(hours * 60);
+    return `${mins} min`;
+  }
+  if (hours < 24) {
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
+    return m > 0 ? `${h}h ${m}min` : `${h}h`;
+  }
+  const days = Math.floor(hours / 24);
+  const remainHours = Math.round(hours % 24);
+  return `${days}d ${remainHours}h`;
+}
+
+export function getMachineStatusInfo(status) {
+  switch (status) {
+    case 'active': return { label: 'Operacional', color: '#22c55e', bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.2)' };
+    case 'low': return { label: 'Baixo', color: '#eab308', bg: 'rgba(234,179,8,0.1)', border: 'rgba(234,179,8,0.2)' };
+    case 'critical': return { label: 'Crítico', color: '#ef4444', bg: 'rgba(239,68,68,0.1)', border: 'rgba(239,68,68,0.2)' };
+    case 'empty': return { label: 'Vazia', color: '#6b7280', bg: 'rgba(107,114,128,0.1)', border: 'rgba(107,114,128,0.2)' };
+    case 'maintenance': return { label: 'Manutenção', color: '#8b5cf6', bg: 'rgba(139,92,246,0.1)', border: 'rgba(139,92,246,0.2)' };
+    default: return { label: 'Desconhecido', color: '#5a5a6e', bg: 'rgba(90,90,110,0.1)', border: 'rgba(90,90,110,0.2)' };
+  }
+}
+
+export function getMachineFuelColor(pct) {
+  if (pct >= 0.6) return '#22c55e';
+  if (pct >= 0.3) return '#eab308';
+  if (pct >= 0.1) return '#f97316';
+  return '#ef4444';
+}
+
+export function findMostUrgentMachine(machines) {
+  if (!machines || machines.length === 0) return null;
+  let urgentMachine = null;
+  let urgentFuel = null;
+  let minTime = Infinity;
+
+  machines.forEach(m => {
+    m.fuels.forEach(f => {
+      if (f.status === 'empty') return;
+      const time = getTimeToEmpty(f);
+      if (time < minTime) {
+        minTime = time;
+        urgentMachine = m;
+        urgentFuel = f;
+      }
+    });
+  });
+
+  if (!urgentMachine) return null;
+  return { machine: urgentMachine, fuel: urgentFuel, timeToEmpty: minTime };
+}
+
+export function generateSalesHistory() {
+  const fuelTypes = ['gasolina', 'diesel', 'petroleo'];
+  const sales = [];
+  const now = new Date();
+  for (let i = 0; i < 12; i++) {
+    const time = new Date(now - (i * 15 + Math.random() * 10) * 60000);
+    const fuelType = fuelTypes[Math.floor(Math.random() * fuelTypes.length)];
+    const liters = Math.round((5 + Math.random() * 55) * 10) / 10;
+    const price = fuelPrices[fuelType].price;
+    sales.push({
+      id: `sale-${i}`,
+      time: time.toLocaleTimeString('pt-MZ', { hour: '2-digit', minute: '2-digit' }),
+      fuelType,
+      fuelTypeName: fuelTypeNames[fuelType],
+      liters,
+      total: Math.round(liters * price * 100) / 100,
+      machineId: `M${Math.floor(Math.random() * 4) + 1}`,
+      plate: `M${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${String.fromCharCode(65 + Math.floor(Math.random() * 26))}-${100 + Math.floor(Math.random() * 900)}`,
+    });
+  }
+  return sales;
 }
 
 export function generateHistory() {

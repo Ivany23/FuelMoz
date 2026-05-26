@@ -72,8 +72,6 @@ export default function StationDetails() {
   const group = getGroupInfo(station.group);
   
   const handleRoute = () => {
-    // Generic geo URI - opens the system's default map app (Apple Maps, Waze, etc)
-    // without using Google Maps API.
     const url = `geo:${station.lat},${station.lng}?q=${station.lat},${station.lng}(${station.name})`;
     window.location.href = url;
   };
@@ -96,7 +94,6 @@ export default function StationDetails() {
         <div style={s.metaRow}><span style={s.metaItem}><Clock size={14} /> {station.hours}</span><span style={s.metaItem}>⭐ {station.rating} ({station.reviews})</span></div>
       </motion.div>
 
-      {/* REAL MAP FOR STATION */}
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={s.mapBox}>
         <MapContainer center={[station.lat, station.lng]} zoom={16} style={{ height: '100%', width: '100%' }} zoomControl={false}>
           <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />

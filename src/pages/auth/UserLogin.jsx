@@ -17,11 +17,9 @@ export default function UserLogin({ onLogin }) {
     setError('');
     setLoading(true);
     setTimeout(() => {
-      // Allow any registered user to enter through here
       const user = users.find(u => u.email === email && u.password === password);
       if (user) {
         onLogin(user);
-        // Navigation handled by App.jsx based on role
       } else {
         setError('Email ou palavra-passe incorrectos');
       }
@@ -30,7 +28,6 @@ export default function UserLogin({ onLogin }) {
   };
 
   const handleGuest = () => {
-    // Explicit guest role
     const guestUser = { id: 999, name: 'Visitante', email: 'guest@fuelmoz.co.mz', role: 'user', avatar: 'V' };
     onLogin(guestUser);
     navigate('/dashboard');

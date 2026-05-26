@@ -17,7 +17,6 @@ export default function AdminLogin({ onLogin }) {
     setError('');
     setLoading(true);
     setTimeout(() => {
-      // Strict role check for this entry point
       const user = users.find(u => u.email === email && u.password === password && (u.role === 'admin' || u.role === 'owner'));
       if (user) {
         onLogin(user);

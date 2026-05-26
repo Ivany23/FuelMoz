@@ -1,10 +1,11 @@
 import React from 'react';
-import { Fuel, LayoutDashboard, Bell, Settings, Users, LogOut, BarChart3, Activity } from 'lucide-react';
+import { Fuel, LayoutDashboard, Bell, Settings, Users, LogOut, BarChart3, Activity, Gauge } from 'lucide-react';
 
 export default function OwnerSidebar({ user, activeMenu, setActiveMenu, onLogout }) {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
     { id: 'stations', label: 'Minhas Bombas', icon: <Fuel size={18} /> },
+    { id: 'machines', label: 'Máquinas', icon: <Gauge size={18} /> },
     { id: 'analytics', label: 'Análises', icon: <BarChart3 size={18} /> },
     { id: 'activity', label: 'Actividades', icon: <Activity size={18} /> },
     { id: 'notifications', label: 'Notificações', icon: <Bell size={18} /> },

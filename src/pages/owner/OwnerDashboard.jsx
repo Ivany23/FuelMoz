@@ -6,6 +6,7 @@ import OwnerSidebar from './OwnerSidebar';
 import OwnerStats from './OwnerStats';
 import OwnerStations from './OwnerStations';
 import OwnerStationEdit from './OwnerStationEdit';
+import OwnerMachines from './OwnerMachines';
 import { Bell, Settings, Activity, Clock, RefreshCw } from 'lucide-react';
 
 export default function OwnerDashboard({ user, onLogout }) {
@@ -51,7 +52,7 @@ export default function OwnerDashboard({ user, onLogout }) {
   const currentStation = selectedStation ? stations.find(s => s.id === selectedStation.id) : null;
   const brandInfo = myStations.length > 0 ? getGroupInfo(myStations[0].group) : null;
 
-  const title = selectedStation ? currentStation?.name : activeMenu === 'dashboard' ? 'Dashboard Global' : activeMenu === 'stations' ? 'Gestão de Bombas' : activeMenu === 'analytics' ? 'Análise de Performance' : activeMenu === 'activity' ? 'Histórico de Actividade' : activeMenu === 'notifications' ? 'Notificações' : 'Definições';
+  const title = selectedStation ? currentStation?.name : activeMenu === 'dashboard' ? 'Dashboard Global' : activeMenu === 'stations' ? 'Gestão de Bombas' : activeMenu === 'machines' ? 'Gestão de Máquinas' : activeMenu === 'analytics' ? 'Análise de Performance' : activeMenu === 'activity' ? 'Histórico de Actividade' : activeMenu === 'notifications' ? 'Notificações' : 'Definições';
 
   return (
     <div style={s.layout}>
@@ -90,6 +91,12 @@ export default function OwnerDashboard({ user, onLogout }) {
 
         {!selectedStation && activeMenu === 'stations' && (
           <OwnerStations stations={myStations} onSelectStation={handleSelectStation} />
+        )}
+
+        {!selectedStation && activeMenu === 'machines' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <OwnerMachines stations={myStations} />
+          </motion.div>
         )}
 
         {selectedStation && currentStation && (

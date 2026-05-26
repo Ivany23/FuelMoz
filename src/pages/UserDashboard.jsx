@@ -15,7 +15,6 @@ import {
   SlidersHorizontal, Heart, Eye, RefreshCw, LocateFixed
 } from 'lucide-react';
 
-// Haversine formula for real distance calculation
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371; // km
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -27,7 +26,6 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
   return Math.round(R * c * 10) / 10;
 };
 
-// Custom Marker Creator
 const createMarkerIcon = (color) => {
   return L.divIcon({
     className: 'custom-div-icon',
@@ -44,7 +42,6 @@ const userIcon = L.divIcon({
   iconAnchor: [10, 10],
 });
 
-// Component to handle map centering
 function ChangeView({ center }) {
   const map = useMap();
   useEffect(() => {
@@ -98,7 +95,6 @@ export default function UserDashboard({ user, onLogout }) {
           (err) => {
             console.error("GPS Error:", err);
             setLocStatus('denied');
-            // Default distances from Maputo center if denied
             setStations(prev => prev.map(st => ({
               ...st,
               distance: calculateDistance(-25.9692, 32.5732, st.lat, st.lng)
@@ -175,7 +171,6 @@ export default function UserDashboard({ user, onLogout }) {
 
   return (
     <div style={p.page}>
-      {/* Head section remains same */}
       <div style={p.topBar}>
         <div style={p.topLeft}>
           <div style={p.avatar}>{user?.avatar || 'V'}</div>
@@ -237,7 +232,6 @@ export default function UserDashboard({ user, onLogout }) {
         ))}
       </div>
 
-      {/* REAL INTERACTIVE MAP */}
       <div style={p.mapWrapper}>
         <MapContainer center={userPos} zoom={13} style={{ height: '100%', width: '100%' }} zoomControl={false}>
           <TileLayer
@@ -246,12 +240,10 @@ export default function UserDashboard({ user, onLogout }) {
           />
           <ChangeView center={userPos} />
           
-          {/* User Location */}
           <Marker position={userPos} icon={userIcon}>
             <Popup><div style={{ color: '#000' }}>Você está aqui</div></Popup>
           </Marker>
 
-          {/* Station Markers */}
           {filtered.map(st => {
             const status = getStationStatus(st);
             const color = getStatusColor(status);
@@ -353,7 +345,6 @@ const p = {
   filtersRow: { display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 14, marginBottom: 4 },
   filterChip: { padding: '8px 14px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 500, border: '1px solid', whiteSpace: 'nowrap', cursor: 'pointer', transition: 'all 0.2s' },
   
-  // MAP STYLES
   mapWrapper: { height: 260, borderRadius: 20, position: 'relative', background: '#0a0a0f', border: '1px solid rgba(255,255,255,0.1)', overflow: 'hidden', marginBottom: 20 },
   recenterBtn: { position: 'absolute', bottom: 12, right: 12, zIndex: 1000, width: 40, height: 40, borderRadius: 12, background: 'rgba(17,17,24,0.9)', border: '1px solid rgba(255,255,255,0.1)', color: '#14b8a6', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' },
   legendBox: { position: 'absolute', bottom: 12, left: 12, zIndex: 1000, display: 'flex', gap: 10, background: 'rgba(0,0,0,0.7)', padding: '6px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.05)' },
