@@ -70,8 +70,9 @@ export const createStations = () => [
     id: 1, name: 'Petromoc Xiquelene', group: 'petromoc',
     location: 'Av. de Moçambique, Xiquelene', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Xiquelene', lat: -25.9535, lng: 32.5732,
-    phone: '+258 84 123 4567', hours: '06:00 - 22:00', isOpen: true, ownerId: 2,
+    phone: '+258 84 123 4567', hours: '06:00 - 22:00', openTime: 6, closeTime: 22, isOpen: true, ownerId: 2,
     rating: 4.5, reviews: 128, demand: 2.5,
+    services: { ar: true, carWash: false, atm: true, wc: true, loja: true, restaurante: false },
     fuel: {
       gasolina: { level: 78, capacity: 50000, unit: 'L' },
       diesel: { level: 42, capacity: 40000, unit: 'L' },
@@ -85,8 +86,9 @@ export const createStations = () => [
     id: 6, name: 'Petromoc Museu', group: 'petromoc',
     location: 'Av. Ahmed Sekou Touré, Museu', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Museu', lat: -25.9710, lng: 32.5690,
-    phone: '+258 84 678 9012', hours: '05:30 - 22:30', isOpen: true, ownerId: 2,
+    phone: '+258 84 678 9012', hours: '05:30 - 22:30', openTime: 5.5, closeTime: 22.5, isOpen: true, ownerId: 2,
     rating: 4.0, reviews: 156, demand: 1.2,
+    services: { ar: true, carWash: true, atm: false, wc: true, loja: false, restaurante: false },
     fuel: {
       gasolina: { level: 52, capacity: 50000, unit: 'L' },
       diesel: { level: 70, capacity: 40000, unit: 'L' },
@@ -100,8 +102,9 @@ export const createStations = () => [
     id: 2, name: 'Galp Sommerschield', group: 'galp',
     location: 'Av. Julius Nyerere, Sommerschield', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Sommerschield', lat: -25.9662, lng: 32.5804,
-    phone: '+258 84 234 5678', hours: '05:00 - 23:00', isOpen: true, ownerId: 4,
+    phone: '+258 84 234 5678', hours: '05:00 - 23:00', openTime: 5, closeTime: 23, isOpen: true, ownerId: 4,
     rating: 4.8, reviews: 256, demand: 3.0,
+    services: { ar: true, carWash: true, atm: true, wc: true, loja: true, restaurante: true },
     fuel: {
       gasolina: { level: 95, capacity: 60000, unit: 'L' },
       diesel: { level: 88, capacity: 50000, unit: 'L' },
@@ -115,8 +118,9 @@ export const createStations = () => [
     id: 7, name: 'Galp Zimpeto', group: 'galp',
     location: 'EN1, Zimpeto', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Zimpeto', lat: -25.8870, lng: 32.5400,
-    phone: '+258 84 789 0123', hours: '06:00 - 21:00', isOpen: true, ownerId: 4,
+    phone: '+258 84 789 0123', hours: '06:00 - 21:00', openTime: 6, closeTime: 21, isOpen: true, ownerId: 4,
     rating: 3.7, reviews: 63, demand: 0.8,
+    services: { ar: true, carWash: false, atm: false, wc: true, loja: false, restaurante: false },
     fuel: {
       gasolina: { level: 33, capacity: 45000, unit: 'L' },
       diesel: { level: 20, capacity: 35000, unit: 'L' },
@@ -130,8 +134,9 @@ export const createStations = () => [
     id: 3, name: 'TotalEnergies Matola', group: 'total',
     location: 'EN1, Matola', city: 'Matola', province: 'Maputo Província',
     bairro: 'Matola A', lat: -25.9621, lng: 32.4588,
-    phone: '+258 84 345 6789', hours: '06:00 - 21:00', isOpen: true, ownerId: 5,
+    phone: '+258 84 345 6789', hours: '06:00 - 21:00', openTime: 6, closeTime: 21, isOpen: true, ownerId: 5,
     rating: 3.9, reviews: 87, demand: 2.0,
+    services: { ar: true, carWash: false, atm: true, wc: false, loja: true, restaurante: false },
     fuel: {
       gasolina: { level: 15, capacity: 45000, unit: 'L' },
       diesel: { level: 5, capacity: 35000, unit: 'L' },
@@ -145,8 +150,9 @@ export const createStations = () => [
     id: 8, name: 'TotalEnergies Polana', group: 'total',
     location: 'Av. Marginal, Polana', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Polana', lat: -25.9750, lng: 32.5900,
-    phone: '+258 84 890 1234', hours: '24 horas', isOpen: true, ownerId: 5,
+    phone: '+258 84 890 1234', hours: '24 horas', openTime: 0, closeTime: 24, isOpen: true, ownerId: 5,
     rating: 4.9, reviews: 312, demand: 3.5,
+    services: { ar: true, carWash: true, atm: true, wc: true, loja: true, restaurante: true },
     fuel: {
       gasolina: { level: 90, capacity: 70000, unit: 'L' },
       diesel: { level: 85, capacity: 55000, unit: 'L' },
@@ -160,8 +166,9 @@ export const createStations = () => [
     id: 4, name: 'Engen Baixa', group: 'engen',
     location: 'Av. 25 de Setembro, Baixa', city: 'Maputo', province: 'Maputo Cidade',
     bairro: 'Baixa', lat: -25.9692, lng: 32.5732,
-    phone: '+258 84 456 7890', hours: '24 horas', isOpen: true, ownerId: 6,
+    phone: '+258 84 456 7890', hours: '24 horas', openTime: 0, closeTime: 24, isOpen: true, ownerId: 6,
     rating: 4.2, reviews: 195, demand: 2.8,
+    services: { ar: true, carWash: false, atm: true, wc: true, loja: true, restaurante: false },
     fuel: {
       gasolina: { level: 60, capacity: 55000, unit: 'L' },
       diesel: { level: 45, capacity: 45000, unit: 'L' },
@@ -175,8 +182,9 @@ export const createStations = () => [
     id: 5, name: 'Puma Machava', group: 'puma',
     location: 'Av. das Indústrias, Machava', city: 'Matola', province: 'Maputo Província',
     bairro: 'Machava', lat: -25.9480, lng: 32.4900,
-    phone: '+258 84 567 8901', hours: '06:00 - 20:00', isOpen: false, ownerId: 6,
+    phone: '+258 84 567 8901', hours: '06:00 - 20:00', openTime: 6, closeTime: 20, isOpen: false, ownerId: 6,
     rating: 3.5, reviews: 42, demand: 0.5,
+    services: { ar: false, carWash: false, atm: false, wc: false, loja: false, restaurante: false },
     fuel: {
       gasolina: { level: 0, capacity: 40000, unit: 'L' },
       diesel: { level: 0, capacity: 30000, unit: 'L' },
@@ -187,6 +195,13 @@ export const createStations = () => [
     machines: generateMachines(5, 2, ['gasolina', 'diesel']),
   },
 ];
+
+export function isStationOpenNow(station) {
+  if (station.closeTime === 24 && station.openTime === 0) return true; // 24h
+  const now = new Date();
+  const currentHour = now.getHours() + now.getMinutes() / 60;
+  return currentHour >= station.openTime && currentHour < station.closeTime;
+}
 
 export const provinces = [
   'Todas', 'Maputo Cidade', 'Maputo Província', 'Gaza', 'Inhambane',
@@ -374,4 +389,83 @@ export function getGroupInfo(groupId) {
 
 export function formatNumber(n) {
   return n.toLocaleString('pt-MZ');
+}
+
+const EXACT_ROADS = {
+  1: [ [[-25.9505, 32.5732], [-25.9535, 32.5732], [-25.9565, 32.5732]], [[-25.9535, 32.5702], [-25.9535, 32.5732], [-25.9535, 32.5762]] ],
+  2: [ [[-25.9632, 32.5804], [-25.9662, 32.5804], [-25.9692, 32.5804]], [[-25.9662, 32.5774], [-25.9662, 32.5804], [-25.9662, 32.5834]] ],
+  3: [ [[-25.9621, 32.4558], [-25.9621, 32.4588], [-25.9621, 32.4618]], [[-25.9591, 32.4588], [-25.9621, 32.4588], [-25.9651, 32.4588]] ],
+  4: [ [[-25.9692, 32.5702], [-25.9692, 32.5732], [-25.9692, 32.5762]], [[-25.9662, 32.5732], [-25.9692, 32.5732], [-25.9722, 32.5732]] ],
+  5: [ [[-25.9480, 32.4870], [-25.9480, 32.4900], [-25.9480, 32.4930]], [[-25.9450, 32.4900], [-25.9480, 32.4900], [-25.9510, 32.4900]] ],
+  6: [ [[-25.9710, 32.5660], [-25.9710, 32.5690], [-25.9710, 32.5720]], [[-25.9680, 32.5690], [-25.9710, 32.5690], [-25.9740, 32.5690]] ],
+  7: [ [[-25.8840, 32.5400], [-25.8870, 32.5400], [-25.8900, 32.5400]], [[-25.8870, 32.5370], [-25.8870, 32.5400], [-25.8870, 32.5430]] ],
+  8: [ [[-25.9720, 32.5900], [-25.9750, 32.5900], [-25.9780, 32.5900]], [[-25.9750, 32.5870], [-25.9750, 32.5900], [-25.9750, 32.5930]] ],
+};
+
+function getFallbackRoads(lat, lng) {
+  return [
+    [[lat - 0.003, lng], [lat, lng], [lat + 0.003, lng]],
+    [[lat, lng - 0.003], [lat, lng], [lat, lng + 0.003]]
+  ];
+}
+
+export function generateTrafficAround(stationId, lat, lng) {
+  const roads = EXACT_ROADS[stationId] || getFallbackRoads(lat, lng);
+  const segments = [];
+  const colors = ['#ef4444', '#f97316', '#22c55e', '#22c55e', '#22c55e'];
+  
+  roads.forEach((road, rIdx) => {
+    for (let i = 0; i < road.length - 1; i++) {
+      const p1 = road[i];
+      const p2 = road[i+1];
+      const mid = [ p1[0] + (p2[0]-p1[0])*0.5, p1[1] + (p2[1]-p1[1])*0.5 ];
+      
+      segments.push({
+        id: `traf-${stationId}-${rIdx}-${i}-1`,
+        positions: [p1, mid],
+        color: colors[Math.floor(Math.random() * colors.length)],
+        weight: 4
+      });
+      segments.push({
+        id: `traf-${stationId}-${rIdx}-${i}-2`,
+        positions: [mid, p2],
+        color: colors[Math.floor(Math.random() * colors.length)],
+        weight: 4
+      });
+    }
+  });
+  return segments;
+}
+
+export function generateCarsAround(stationId, lat, lng) {
+  const roads = EXACT_ROADS[stationId] || getFallbackRoads(lat, lng);
+  const cars = [];
+  
+  roads.forEach((road, rIdx) => {
+    const p1 = road[0];
+    const p2 = road[road.length - 1];
+    const dx = p2[0] - p1[0];
+    const dy = p2[1] - p1[1];
+    
+    // Calcula o angulo da rua para alinhar o carro perfeitamente
+    let angle = Math.atan2(dx, dy) * (180 / Math.PI);
+    if (Math.random() > 0.5) angle += 180; // Metade dos carros na direcao oposta
+    
+    // Gerar 2 ou 3 carros por rua
+    const numCars = 2 + Math.floor(Math.random() * 2);
+    for(let i=0; i<numCars; i++) {
+      const t = 0.1 + Math.random() * 0.8; // Posicao ao longo da linha
+      const carLat = p1[0] + dx * t;
+      const carLng = p1[1] + dy * t;
+      
+      cars.push({
+        id: `car-${stationId}-${rIdx}-${i}`,
+        lat: carLat,
+        lng: carLng,
+        angle: Math.round(angle)
+      });
+    }
+  });
+  
+  return cars;
 }
